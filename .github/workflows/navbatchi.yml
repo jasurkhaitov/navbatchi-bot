@@ -1,0 +1,31 @@
+name: Navbatchilik xabari
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "evening — ertangi navbatchilar, morning — bugungi navbatchilar"
+        required: false
+        default: ""
+
+concurrency:
+  group: navbatchi
+  cancel-in-progress: false
+
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Navbatchilarni yuborish
+        run: node bot.js
+        env:
+          BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
+          GROUP_ID: ${{ secrets.GROUP_ID }}
+          MODE: ${{ github.event.inputs.mode }}
